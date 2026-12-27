@@ -85,3 +85,23 @@ test('Entrada errada é recusada', () => {
   for (const x of [{ area: 0 }, { area: -5 }, { fim: '2024-01-01' }, { inicio: '2025-02-31' }, { fim: '2027-01-01' }, { uf: 'XX' }, { vau: 'abc' }, { destinacao: 'popular', area: 71 }])
     assert.throws(() => c(x), JSON.stringify(x));
 });
+test('Débito abaixo de R$ 10 não é recolhido', () => {
+  const r = c({ pessoa: 'fisica', area: 10, vau: 10 });
+  assert.equal(r.abaixoDe10, true); assert.equal(r.devido, 0); assert.ok(r.contribuicao > 0);
+  // sem VAU o valor é por R$ 100 mil de custo: o limite não se aplica
+  const s = c({ pessoa: 'fisica', vau: '', categoria: 'demolicao', area: 50, inicio: '2020-01-01', fim: '2021-01-31', anoAfericao: 2026 });
+  assert.ok(s.devido > 0 && s.devido < 12); assert.equal(s.abaixoDe10, false);
+});
+test('Isenção cai quando há remuneração informada', () => {
+  const e = { ...base, pessoa: 'fisica', area: 60, unicoImovel: true, usoProprio: true, economica: true, semMaoPaga: true };
+  assert.equal(m.isenta(e), true);
+  for (const k of ['empregados', 'autonomos', 'mei']) assert.equal(m.isenta({ ...e, [k]: 1000 }), false);
+});
+test('Perto do fator de ajuste a conta avisa, porque o Sero corrige os créditos com juros', () => {
+  const p = { pessoa: 'fisica', dctfweb: true }, b = c(p).rmt;
+  assert.equal(c({ ...p, empregados: b * .45 }).ajuste.perto, true);
+  assert.equal(c({ ...p, empregados: b * .45, dctfweb: false }).ajuste.perto, false);
+  assert.equal(c({ ...p, empregados: b * .1 }).ajuste.perto, false);
+  assert.equal(c({ ...p, empregados: b * .5 }).ajuste.perto, false);
+});
+test('Anexo I, linhas vizinhas: galpão é 3,44% no CE e 3,43% no DF', () => assert.deepEqual([m.UF.CE[4], m.UF.DF[4]], [3.44, 3.43]));

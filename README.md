@@ -29,10 +29,10 @@ Se faltar regra no FATOS.md, diga que não sabe. Me diga quais papéis separar e
 |---|---|---|---|
 | Fator social | obra de pessoa física | deixa só 20% a 90% da base na conta, conforme a área | errar a área; ler o percentual como desconto |
 | Concreto usinado | material pronto da usina | tira um crédito da base | responder "Não" no Sero ou perder a nota |
-| Mão de obra declarada | pagamento declarado com o CNO da obra | tira salários da base e 20% de autônomo e MEI da contribuição | pagar só no recibo |
+| Mão de obra declarada | pagamento declarado com o CNO da obra | tira da base os salários declarados; de autônomo e MEI, abate da contribuição 20% do que foi declarado, até o limite da parte patronal | pagar só com recibo, sem declarar |
 | Decadência | obra acabada antes do corte | zera ou reduz os meses cobrados | contar cinco anos corridos; não ter papel da época |
 
-**Atenção à decadência:** o prazo de cinco anos conta do primeiro dia do ano seguinte. Uma obra acabada em junho de 2021 ainda pode ser cobrada até o fim de 2026.
+**Atenção à decadência:** o prazo de cinco anos conta do primeiro dia do ano seguinte. Uma obra acabada em junho de 2021 ainda pode ter a cobrança lançada até o fim de 2026.
 
 ## Quanto custa
 
@@ -46,7 +46,7 @@ Este kit serve para você descobrir o que a norma abate do INSS da sua obra. Par
 - **Motor de cálculo** (`calculadora/motor.js`): as regras em um arquivo só, sem dependência.
 - **Ficha de fontes** (`FATOS.md`): cada número com o artigo da norma ou o item do manual.
 - **Playbook** (`PLAYBOOK.md`): como montar uma calculadora destas do zero.
-- **17 testes** (`testes/`): repetem os exemplos resolvidos do Manual do Sero.
+- **21 testes** (`testes/`): repetem os exemplos resolvidos do Manual do Sero.
 
 ---
 
@@ -60,7 +60,7 @@ cd inss-de-obra
 node --test
 ```
 
-Os 17 testes cobrem: limites das cinco faixas do fator social, pessoa física × empresa, crédito do concreto (exemplo do Tocantins), decadência total e parcial, corte por ano, alíquotas, teto do crédito de autônomo e MEI, fator de ajuste, tabela por estado, isenção e entrada inválida. Rodados em Linux em 27/12/2026.
+Os 21 testes cobrem: limites das cinco faixas do fator social, pessoa física × empresa, crédito do concreto (exemplo do Tocantins), decadência total e parcial, corte por ano, alíquotas, teto do crédito de autônomo e MEI, fator de ajuste, tabela por estado, isenção, valor abaixo de R$ 10 e entrada inválida. Rodados em Linux em 27/12/2026.
 
 **Limites:** o valor do metro quadrado (VAU) não vem no kit, porque só achamos o número dentro do Sero. Ficam fora pré-moldado, edifício de garagens, obra em partes, condomínio, consórcio e empresa com contabilidade regular. A correção dos créditos pela Selic é feita pelo Sero. Ainda não comparamos com uma aferição real.
 

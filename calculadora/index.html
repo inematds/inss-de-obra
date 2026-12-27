@@ -27,16 +27,17 @@ button{font:600 1rem Inter,sans-serif;min-height:44px;padding:9px 16px;border-ra
 .de{display:grid;gap:9px;margin:16px 0;padding:0;list-style:none}.de li{border:1px solid var(--ln);border-radius:10px;padding:11px 13px}.de b{display:flex;justify-content:space-between;gap:10px}.de b span:last-child{color:var(--ok);text-align:right}.de li.z b span:last-child{color:var(--mut)}
 .erro{border:2px solid #f87171;border-radius:10px;padding:12px}.aviso{border:1px solid var(--am);border-radius:10px;padding:12px;margin:14px 0}
 details{margin:12px 0}summary{cursor:pointer;font-weight:600;min-height:32px}table{width:100%;border-collapse:collapse;font-size:.92rem}td{padding:7px 4px;border-bottom:1px solid var(--ln)}td:last-child{text-align:right;white-space:nowrap}
+.ver{display:none}@media(max-width:860px){.ver{display:block;position:sticky;bottom:10px;text-align:center}.ver a{display:inline-block;background:var(--am);color:#0c0c10;font-weight:600;padding:12px 20px;border-radius:9px;text-decoration:none}}
 .docs{padding-left:0;list-style:none}.acoes{display:flex;gap:10px;flex-wrap:wrap}footer{border-top:1px solid var(--ln);padding:22px 0;color:var(--mut);font-size:.9rem}
 @media(max-width:860px){.g{grid-template-columns:minmax(0,1fr)}.r{position:static}}@media(max-width:460px){.d2{grid-template-columns:1fr}}
-@media print{.topo,form,.acoes,footer{display:none}body,body.light{--bg:#fff;--cx:#fff;--tx:#000;--mut:#333;--ok:#000;--ln:#999;--link:#000}.g{display:block}.r{position:static;border:0}}
+@media print{.topo,form,.ver,.acoes,footer{display:none}body,body.light{--bg:#fff;--cx:#fff;--tx:#000;--mut:#333;--ok:#000;--ln:#999;--link:#000}.g{display:block}.r{position:static;border:0}}
 </style>
 </head>
 <body>
 <div class="topo"><div class="w"><a href="../guia/">🧱 Guia INSS de obra</a><a class="i" href="https://inema.club" target="_blank" rel="noopener">INEMA.CLUB</a><button type="button" id="tema">Tema claro</button></div></div>
 <main class="w">
 <header class="h"><h1>O que abate no INSS da sua obra?</h1>
-<p>Responda o que souber. A conta aparece ao lado e muda na hora. Nada do que você digita sai deste navegador.</p></header>
+<p>Responda o que souber. A conta muda na hora. Nada do que você digita sai deste navegador.</p></header>
 <div class="g">
 <form id="f" onsubmit="return false">
 <fieldset><legend>1. A obra</legend>
@@ -45,8 +46,8 @@ details{margin:12px 0}summary{cursor:pointer;font-weight:600;min-height:32px}tab
 <label for="destinacao">O que está sendo construído?</label><select id="destinacao"><option value="unifamiliar">Casa</option><option value="popular">Casa popular, até 70 m², reconhecida pelo município</option><option value="multifamiliar">Prédio de apartamentos</option><option value="comercial">Salas e lojas</option><option value="galpao">Galpão</option></select>
 <div class="d2"><div><label for="categoria">É obra nova?</label><select id="categoria"><option value="nova">Obra nova</option><option value="acrescimo">Aumento de área</option><option value="reforma">Reforma, sem aumentar</option><option value="demolicao">Demolição</option></select></div>
 <div><label for="tipo">Paredes e estrutura</label><select id="tipo"><option value="alvenaria">Alvenaria (tijolo, bloco, concreto)</option><option value="mista">Madeira, metal ou pré-fabricado</option></select></div></div>
-<label for="area">Área da construção, em m²<span class="dica">Tudo menos piscina e quadra. Varanda e garagem dentro do corpo da casa entram aqui.</span></label><input id="area" inputmode="decimal" value="120" autocomplete="off">
-<details><summary>Tem piscina ou quadra?</summary><div class="d2"><div><label for="lazerCoberto">Área coberta, m²</label><input id="lazerCoberto" inputmode="decimal" autocomplete="off"></div><div><label for="lazerDescoberto">Área descoberta, m²</label><input id="lazerDescoberto" inputmode="decimal" autocomplete="off"></div></div></details>
+<label for="area"><span id="t-area">Área da construção, em m²</span><span class="dica" id="d-area"></span></label><input id="area" inputmode="decimal" autocomplete="off">
+<details><summary>Tem piscina ou quadra?</summary><p class="sm mut">Se o projeto não separa essas áreas, some tudo no campo de cima e deixe estes vazios.</p><div class="d2"><div><label for="lazerCoberto">Área coberta, m²</label><input id="lazerCoberto" inputmode="decimal" autocomplete="off"></div><div><label for="lazerDescoberto">Área descoberta, m²</label><input id="lazerDescoberto" inputmode="decimal" autocomplete="off"></div></div></details>
 </fieldset>
 <fieldset><legend>2. As datas</legend>
 <div class="d2"><div><label for="inicio">Começou em</label><input id="inicio" type="date"></div><div><label for="fim">Terminou em</label><input id="fim" type="date"></div></div>
@@ -54,20 +55,22 @@ details{margin:12px 0}summary{cursor:pointer;font-weight:600;min-height:32px}tab
 </fieldset>
 <fieldset><legend>3. O que pode abater</legend>
 <label class="ck"><input type="checkbox" id="concreto"><span>Usei concreto usinado, argamassa usinada ou massa asfáltica, e tenho as notas.<span class="dica">Argamassa em pó, de saco, não conta.</span></span></label>
-<label for="vau">Valor do metro quadrado na Receita (VAU), em R$<span class="dica">Está no Sero, na consulta à tabela VAU: escolha o ano e o estado. Sem ele, a conta sai para cada R$ 100 mil de custo.</span></label><input id="vau" inputmode="decimal" autocomplete="off" placeholder="Deixe vazio se não souber">
-<div id="pagos"><p class="lb">Mão de obra declarada com o CNO da obra, em R$<span class="dica">CNO é o cadastro da obra na Receita. Só entra o que foi declarado no eSocial ou na GFIP, em meses que ainda podem ser cobrados.</span></p>
-<label for="empregados">Salários de empregados, seus ou de empreiteiras</label><input id="empregados" inputmode="decimal" autocomplete="off">
-<div class="d2"><div><label for="autonomos">Pago a autônomos</label><input id="autonomos" inputmode="decimal" autocomplete="off"></div><div><label for="mei">Pago a MEI<span class="dica">Hidráulica, elétrica, pintura, alvenaria ou carpintaria.</span></label><input id="mei" inputmode="decimal" autocomplete="off"></div></div>
-<label class="ck" id="lb-dctf"><input type="checkbox" id="dctfweb"><span>A declaração mensal (DCTFWeb) da obra foi entregue em todos os meses exigidos.</span></label></div>
+<label for="vau">Valor do metro quadrado na Receita (VAU), em R$<span class="dica">Está no Sero, na consulta à tabela VAU. Use o do mês em que você vai fazer a aferição, no seu estado e no seu tipo de imóvel. Sem ele, a conta sai para cada R$ 100 mil de custo.</span></label><input id="vau" inputmode="decimal" autocomplete="off" placeholder="Deixe vazio se não souber">
+<div id="pagos"><p class="lb">Mão de obra declarada com o CNO da obra, em R$<span class="dica">CNO é o cadastro da obra na Receita. Digite só a remuneração que aparece no eSocial ou na GFIP com esse número, em meses que ainda podem ser cobrados. Recibo sem declaração não entra.</span></p>
+<label for="empregados">Salários declarados de empregados, seus ou de empreiteiras</label><input id="empregados" inputmode="decimal" autocomplete="off">
+<div class="d2"><div><label for="autonomos">Declarado de autônomos<span class="dica">Quem trabalha por conta, no CPF.</span></label><input id="autonomos" inputmode="decimal" autocomplete="off"></div><div><label for="mei">Declarado de MEI<span class="dica">Só hidráulica, elétrica, pintura, alvenaria ou carpintaria.</span></label><input id="mei" inputmode="decimal" autocomplete="off"></div></div>
+<label class="ck" id="lb-dctf"><input type="checkbox" id="dctfweb"><span>A declaração mensal (DCTFWeb) da obra foi entregue em todos os meses exigidos.<span class="dica">A norma dispensa alguns, como o mês de início e o de obra parada informada no CNO.</span></span></label></div>
 </fieldset>
 <fieldset id="isen"><legend>4. Construiu sem pagar ninguém?</legend>
 <label class="ck"><input type="checkbox" id="semMaoPaga"><span>Nenhuma mão de obra foi paga.</span></label>
 <label class="ck"><input type="checkbox" id="unicoImovel"><span>Não tenho outro imóvel.</span></label>
 <label class="ck"><input type="checkbox" id="usoProprio"><span>A casa é para eu morar.</span></label>
 <label class="ck"><input type="checkbox" id="economica"><span>A construção é do tipo econômico ou popular.</span></label>
+<label class="ck"><input type="checkbox" id="financiada"><span>Usei financiamento para comprar o terreno ou o material.</span></label>
 </fieldset>
+<p class="ver"><a href="#conta">Ver a minha estimativa ↓</a></p>
 </form>
-<section class="r" aria-labelledby="rt"><h2 id="rt">A sua conta</h2><div id="saida" aria-live="polite"></div>
+<section class="r" id="conta" aria-labelledby="rt"><h2 id="rt">A sua estimativa</h2><div id="saida" aria-live="polite"></div>
 <div class="acoes"><button class="p" type="button" id="imp">Imprimir ou salvar em PDF</button><button type="button" id="limpa">Limpar</button></div>
 <p class="sm mut">Estimativa para você se preparar. Quem calcula o valor oficial é o Sero. Isto não substitui o contador.</p></section>
 </div></main>
@@ -76,9 +79,11 @@ details{margin:12px 0}summary{cursor:pointer;font-weight:600;min-height:32px}tab
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)},M=window.InssObra;
-var TXT=['pessoa','uf','destinacao','categoria','tipo','inicio','fim'],NUM=['area','lazerCoberto','lazerDescoberto','vau','empregados','autonomos','mei','anoAfericao'],SIM=['concreto','dctfweb','semMaoPaga','unicoImovel','usoProprio','economica'];
+var TXT=['pessoa','uf','destinacao','categoria','tipo','inicio','fim'],NUM=['area','lazerCoberto','lazerDescoberto','vau','empregados','autonomos','mei','anoAfericao'],SIM=['concreto','dctfweb','semMaoPaga','unicoImovel','usoProprio','economica','financiada'],exemplo=false,mexeu={};
 Object.keys(M.UF).sort().forEach(function(u){$('uf').add(new Option(u,u))});
-function padrao(){$('f').reset();$('uf').value='SP';var h=new Date().getFullYear();$('anoAfericao').value=h;$('inicio').value=(h-1)+'-03-01';$('fim').value=h+'-01-31'}
+function padrao(){$('f').reset();$('uf').value='SP';var h=new Date().getFullYear();$('anoAfericao').value=h;$('fim').value='';$('inicio').value='';exemplo=false}
+function mostraExemplo(){padrao();var h=new Date().getFullYear();$('area').value='120';$('inicio').value=(h-1)+'-03-01';$('fim').value=h+'-01-31';exemplo=true;mexeu={};pinta()}
+var AREA={nova:['Área da construção, em m²','Tudo menos piscina e quadra. Varanda e garagem dentro do corpo da casa entram aqui.'],acrescimo:['Área que foi aumentada, em m²','Só a parte nova, sem a casa que já existia.'],reforma:['Área reformada, em m²','A que consta no projeto ou no laudo. Sem documento, vale a área total do imóvel.'],demolicao:['Área demolida, em m²','Só a parte derrubada.']}
 /* 1.234,56 · 1234,56 · 1234.56 · 1.234 (milhar) */
 function n(s){s=String(s).replace(/R\$|\s|m²/g,'');if(!s)return '';if(s.indexOf(',')>-1)s=s.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');return /^-?\d+(\.\d+)?$/.test(s)?+s:NaN}
 function R(v){return v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}
@@ -87,26 +92,29 @@ function D(s){return s.split('-').reverse().join('/')}
 function le(){var e={};TXT.forEach(function(k){e[k]=$(k).value});NUM.forEach(function(k){e[k]=n($(k).value)});SIM.forEach(function(k){e[k]=$(k).checked});return e}
 function item(t,v,x,z){return '<li'+(z?' class="z"':'')+'><b><span>'+t+'</span><span>'+v+'</span></b><span class="sm mut">'+x+'</span></li>'}
 function pinta(){
- var e=le(),r,o=$('saida'),pf=e.pessoa==='fisica';$('lb-dctf').hidden=!pf;$('isen').hidden=!pf||(e.destinacao!=='unifamiliar'&&e.destinacao!=='popular');
+ if(exemplo&&['area','inicio','fim'].every(function(k){return mexeu[k]}))exemplo=false;
+ var e=le(),r,o=$('saida'),pf=e.pessoa==='fisica',A=AREA[e.categoria];$('t-area').textContent=A[0];$('d-area').textContent=A[1]+' Não inclua garagem térrea separada da casa: ela tem cálculo próprio, que esta conta não faz.';$('lb-dctf').hidden=!pf;$('isen').hidden=!pf||(e.destinacao!=='unifamiliar'&&e.destinacao!=='popular');
+ if(!$('area').value||!$('inicio').value||!$('fim').value){o.innerHTML='<p class="gr">Falta responder</p><p>Preencha a área, o começo e o fim da obra para ver a conta.</p><p><button type="button" id="ex">Ver com um exemplo</button></p>';$('ex').onclick=mostraExemplo;return}
  try{r=M.calcula(e)}catch(x){o.innerHTML='<p class="erro"></p>';o.firstChild.textContent=x.message;return}
- if(M.isenta(e)){o.innerHTML='<p class="gr">Pode não dever nada</p><p>Pelas suas respostas, a obra cabe na regra da casa popular feita sem mão de obra paga (IN 2.021/2021, art. 34, I). As cinco condições valem juntas. No cartório, você assina uma declaração. Confirme antes com o contador.</p>';return}
- var d=r.decadencia,por=r.temVau?'':' <span class="sm mut">para cada R$ 100 mil de custo</span>',h='';
- h+='<p class="mut" style="margin:10px 0 0">Pode sobrar para pagar</p><p class="gr">'+R(r.devido)+'</p>'+(por?'<p style="margin:0">'+por+'</p>':'');
- h+='<p class="sm mut">Sem nenhum abatimento, seriam '+R(r.semNada)+'.</p><ul class="de">';
+ var av=exemplo?'<p class="aviso"><b>Ainda é um exemplo.</b> Falta trocar pelos dados da sua obra: '+[['area','a área'],['inicio','o começo'],['fim','o fim']].filter(function(x){return !mexeu[x[0]]}).map(function(x){return x[1]}).join(', ')+'.</p>':'';
+ if(M.isenta(e)){o.innerHTML=av+'<p class="gr">Pode não dever nada</p><p>Pelas suas respostas, a obra cabe na regra da casa popular feita sem mão de obra paga (IN 2.021/2021, art. 34, I). As condições valem juntas. '+(e.financiada?'Como houve financiamento, a obra ainda precisa do CNO, da aferição no Sero e da certidão. Guarde o contrato: ele tem de mostrar que o dinheiro não pagou mão de obra.':'No cartório, você assina uma declaração de que cumpre todas elas.')+' Confirme antes com o contador.</p>';return}
+ var d=r.decadencia,por=r.temVau?'':' <span class="sm mut">para cada R$ 100 mil de custo</span>',h=av;
+ h+='<p class="mut" style="margin:10px 0 0">Pode sobrar para pagar</p><p class="gr">'+(r.ajuste.perto?'De R$ 0 a ':'')+R(r.devido)+'</p>'+(por?'<p style="margin:0">'+por+'</p>':'');
+ h+='<p class="sm mut">Sem nenhum abatimento, seriam '+R(r.semNada)+'.'+(r.abaixoDe10?' O valor ficou abaixo de R$ 10, e guia menor que isso não é paga. Mesmo assim, é preciso concluir a aferição e enviar a declaração (DCTFWeb). A certidão sai se não houver outra pendência.':'')+'</p><ul class="de">';
  h+=pf?item('Fator social','conta só '+P(r.fatorSocial),'Área de '+r.area.toLocaleString('pt-BR')+' m² em nome de pessoa física. O percentual é o que fica na conta.'):item('Fator social','não vale','Só existe para obra de pessoa física.',1);
  h+=d.situacao==='nenhuma'?item('Decadência','ainda não','Em '+e.anoAfericao+', o corte é '+D(d.corte)+'. A sua obra é posterior.',1):item('Decadência',d.situacao==='toda'?'obra toda':d.decadentes+' de '+d.meses+' meses','O corte em '+e.anoAfericao+' é '+D(d.corte)+'. Quem prova a data é você.'+(d.situacao==='toda'?' Mesmo sem valor a pagar, faça a aferição para sair a certidão.':''));
  h+=e.concreto?(r.creditoConcreto>0?item('Concreto usinado','−'+R(r.creditoConcreto)+' na base','Marque “Sim” em Detalhes da aferição e guarde as notas. Elas não são lançadas.'):item('Concreto usinado','sem crédito','Demolição e meses decadentes não geram esse crédito.',1)):item('Concreto usinado','não marcado',r.creditoConcretoPossivel>0?'Se você usou, tiraria até '+R(r.creditoConcretoPossivel)+' da base.':'Nesta obra não haveria crédito.',1);
  var cr=r.creditoPatronal+r.creditoSegurado,tem=r.creditoEmpregados+cr;
  h+=item('Mão de obra declarada',tem>0?(r.creditoEmpregados?'−'+R(r.creditoEmpregados)+' na base':'')+(r.creditoEmpregados&&cr?'<br>':'')+(cr?'−'+R(cr)+' na contribuição':''):r.temVau?'nada informado':'falta o VAU',tem>0?'Vale o que foi declarado com o CNO, dentro do período da obra.':r.temVau?'Pagamento sem declaração não abate.':'Para descontar valores em reais, a conta precisa do VAU.',!tem);
  h+='</ul>';
- if(r.ajuste.aplica)h+='<p class="aviso"><b>Fator de ajuste:</b> a mão de obra declarada passou de '+P(r.ajuste.minimo)+' da base e a DCTFWeb está em dia. A aferição sai sem valor a recolher.</p>';
- else if(pf&&r.temVau&&d.situacao!=='toda')h+='<p class="sm mut">Fator de ajuste: com '+P(r.ajuste.minimo)+' da base declarada e a DCTFWeb em dia, a aferição sai sem valor a recolher. Você tem '+P(r.ajuste.declarado)+'.</p>';
+ if(r.ajuste.aplica)h+='<p class="aviso"><b>Fator de ajuste:</b> a mão de obra declarada chegou a pelo menos '+P(r.ajuste.minimo)+' da base e a DCTFWeb está em dia. A aferição sai sem valor a recolher.</p>';
+ else if(pf&&r.temVau&&d.situacao!=='toda')h+='<p class="sm mut">Fator de ajuste: com '+P(r.ajuste.minimo)+' da base declarada e a DCTFWeb em dia, a aferição sai sem valor a recolher. Você tem '+P(r.ajuste.declarado)+'.'+(r.ajuste.perto?' <b>Está perto:</b> o Sero soma juros da Selic ao que foi declarado, e esta conta não soma. Com eles, você pode alcançar o mínimo e não ter nada a recolher. Por isso o valor aparece como uma faixa. É uma aproximação: quem decide é o Sero.':'')+'</p>';
  h+='<details><summary>Ver a conta passo a passo</summary><table>'+
  [['Área usada na conta',r.areaCalculo.toLocaleString('pt-BR')+' m²'],['Custo da obra'+(r.temVau?'':' (exemplo)'),R(r.custo)],['× mão de obra',P(r.maoDeObra)],['× categoria da obra',P(r.categoria)],['× fator social',P(r.fatorSocial)],['× parte fora da decadência',P(d.fracao)],['= base antes dos créditos',R(r.rmtNaoDecadente)],['− concreto usinado',R(r.creditoConcreto)],['− salários declarados',R(r.creditoEmpregados)],['= base final',R(r.base)],['× 36,8% de contribuições',R(r.contribuicao)],['− autônomos e MEI',R(cr)]].map(function(l){return '<tr><td>'+l[0]+'</td><td>'+l[1]+'</td></tr>'}).join('')+'</table><p class="sm mut">Os valores declarados entram como você digitou. O Sero ainda soma os juros da Selic a eles.</p></details>';
  h+='<h3 style="margin-top:18px">Papéis para separar</h3><ul class="docs">'+M.documentos(e,r).map(function(x){return '<li><label class="ck"><input type="checkbox"><span>'+x[0]+'<span class="dica">'+x[1]+'</span></span></label></li>'}).join('')+'</ul>';
  o.innerHTML=h;
 }
-$('f').addEventListener('input',pinta);$('imp').onclick=function(){print()};$('limpa').onclick=function(){padrao();pinta()};
+$('f').addEventListener('input',function(ev){mexeu[ev.target.id]=1;pinta()});$('imp').onclick=function(){print()};$('limpa').onclick=function(){padrao();pinta()};
 var K='inss-de-obra-tema';function tema(l){document.body.classList.toggle('light',l);$('tema').textContent=l?'Tema escuro':'Tema claro'}
 try{tema(localStorage.getItem(K)==='light')}catch(x){}
 $('tema').onclick=function(){var l=!document.body.classList.contains('light');tema(l);try{localStorage.setItem(K,l?'light':'dark')}catch(x){}};

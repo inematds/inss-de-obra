@@ -90,20 +90,23 @@
     var minimo = area <= 350 ? 0.5 : 0.7, declarado = custos.empregados + custos.autonomos + custos.mei;
     var ajuste = { minimo: minimo, declarado: rmtNao > 0 ? declarado / rmtNao : 0,
       aplica: e.pessoa === 'fisica' && rmtNao > 0 && !!e.dctfweb && declarado >= rmtNao * minimo };
+    ajuste.perto = !ajuste.aplica && !!e.dctfweb && e.pessoa === 'fisica' && rmtNao > 0 && ajuste.declarado < minimo && ajuste.declarado >= minimo * 0.6;
     if (ajuste.aplica) devido = 0;
+    var minimoDarf = temVau && devido > 0 && devido < 10;   // DARF abaixo de R$ 10 não é recolhido (Perguntas frequentes da Receita)
+    if (minimoDarf) devido = 0;
     var tudo = function (x) { return cent(x * 0.368); };
     return {
       temVau: temVau, creditosIgnorados: !!custos.ignorados, area: area, areaCalculo: cent(areaCalculo), custo: custo, maoDeObra: pMao, categoria: cat,
       fatorSocial: fs, decadencia: dec, semNada: tudo(baseCheia), baseCheia: baseCheia, rmt: rmt, rmtNaoDecadente: rmtNao,
       percentualConcreto: pUf, creditoConcreto: concreto, creditoConcretoPossivel: concretoCheio, creditoEmpregados: custos.empregados,
-      base: base, contribuicao: bruto, creditoPatronal: cent(credPat), creditoSegurado: cent(credSeg), ajuste: ajuste, devido: devido
+      base: base, contribuicao: bruto, creditoPatronal: cent(credPat), creditoSegurado: cent(credSeg), ajuste: ajuste, abaixoDe10: minimoDarf, devido: devido
     };
   }
 
-  /* Obra que pode não dever nada (art. 34, I): as condições valem juntas. */
+  /* Obra que pode não dever nada (art. 34, I): as condições valem juntas. Salário informado derruba a condição. */
   function isenta(e) {
     var area = (+e.area || 0) + (+e.lazerCoberto || 0) + (+e.lazerDescoberto || 0);
-    return e.pessoa === 'fisica' && (e.destinacao === 'unifamiliar' || e.destinacao === 'popular') && area <= 70 &&
+    return !(+e.empregados || +e.autonomos || +e.mei) && e.pessoa === 'fisica' && (e.destinacao === 'unifamiliar' || e.destinacao === 'popular') && area <= 70 &&
       !!(e.unicoImovel && e.usoProprio && e.economica && e.semMaoPaga);
   }
 
@@ -111,15 +114,15 @@
   function documentos(e, r) {
     var L = [
       ['Alvará de construção ou projeto aprovado', 'IN, art. 41, I'],
-      ['Habite-se, certidão da prefeitura ou laudo técnico com ART ou RRT', 'IN, art. 41, II'],
+      [e.categoria === 'reforma' ? 'Habite-se, certidão ou projeto da prefeitura; em reforma, também vale laudo técnico com ART ou RRT' : 'Habite-se, certidão ou projeto aprovado da prefeitura (laudo técnico com ART ou RRT, só em zona rural)', 'IN, art. 41, II'],
       ['Número da inscrição da obra no CNO', 'IN, art. 2º, § 3º']
     ];
     if (e.concreto) L.push(['Notas fiscais do concreto usinado, da argamassa usinada ou da massa asfáltica, com o endereço ou o CNO da obra', 'IN, art. 41, IV']);
     if (+e.empregados || +e.autonomos || +e.mei) L.push(['Recibos do eSocial e da DCTFWeb com o CNO da obra (GFIP nos períodos antigos)', 'IN, arts. 31 e 32']);
     if (r.decadencia.situacao !== 'nenhuma') L.push(['Prova do início: o documento mais antigo entre nota de material com o endereço da obra, conta de luz ou água, recibo de trabalhador ou alvará', 'IN, art. 42, § 2º']);
     if (r.decadencia.situacao === 'toda') {
-      L.push(['Prova do fim: 1 documento da época, como habite-se, IPTU com a área ou escritura com a área construída', 'IN, art. 42, § 3º']);
-      L.push(['Sem nenhum desses: pelo menos 3 da segunda lista, como conta de luz, correspondência do banco e imposto de renda da época', 'IN, art. 42, § 4º']);
+      L.push(['Prova do fim: 1 documento da época, como habite-se, comprovante de pagamento do IPTU em que conste a área, ou escritura com a área construída', 'IN, art. 42, § 3º']);
+      L.push(['Sem nenhum desses: pelo menos 3 da segunda lista, como carta do banco para o endereço, imposto de renda da época com endereço e área, vistoria dos bombeiros com a área. Conta de luz de casa térrea serve se, comparada com contas anteriores, mostrar que a casa passou a ser usada', 'IN, art. 42, § 4º']);
     }
     return L;
   }
